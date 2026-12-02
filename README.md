@@ -44,7 +44,7 @@ Render не требует банковскую карту — вход чере
 **Шаг 1. Залей файлы на GitHub**
 1. Заведи аккаунт на https://github.com (бесплатно, без карты).
 2. Нажми **New repository** → имя любое → **Create**.
-3. На странице репозитория: **Add file → Upload files** → перетащи все файлы из этой папки (`bot.py`, `requirements.txt`, `Dockerfile`, `render.yaml`) → **Commit changes**.
+3. На странице репозитория: **Add file → Upload files** → загрузи `bot.py`, `runner.py`, `requirements.txt`, `Dockerfile`, `.dockerignore`, `.gitignore` и `render.yaml` → **Commit changes**.
 
 **Шаг 2. Разверни на Render**
 1. Зайди на https://render.com → **Get Started** → войди через **GitHub**.
@@ -61,59 +61,17 @@ Render не требует банковскую карту — вход чере
 
 Теперь бот работает 24/7. Логи — в панели Render.
 
-### Instagram и cookies
-Публичные посты/reels обычно качаются без входа. Если Instagram начнёт требовать авторизацию:
-1. Расширением «Get cookies.txt LOCALLY» экспортируй cookies с `instagram.com` в файл `cookies.txt`.
-2. Загрузи `cookies.txt` в тот же GitHub-репозиторий.
-3. В Render добавь переменную `COOKIES_FILE` = `/app/cookies.txt` и передеплой (**Manual Deploy → Deploy latest commit**).
+### Cookies на Render (только если нужны)
 
-Тот же приём включает YouTube (экспортируй cookies и с `youtube.com`).
+Сначала попробуй скачать публичное видео без cookies. Не загружай файлы cookies в GitHub, не отправляй их в чат и не добавляй в Docker-образ: они могут давать доступ к сессии аккаунта.
 
----
+1. Если без входа не обойтись, используй отдельный профиль браузера и экспортируй cookies только для нужного сервиса. Не экспортируй cookies из всего личного профиля.
+2. В панели сервиса Render открой **Environment → Secret Files** и сохрани файл под именем `cookies.txt`.
+3. Установи переменную окружения `COOKIES_FILE=/etc/secrets/cookies.txt` и выполни новое развёртывание. Если раньше был указан `/app/cookies.txt`, замени этот путь до развёртывания. Бот читает secret file при запуске, а не при сборке.
 
-## Альтернатива: Fly.io (бесплатно, 24/7)
+Если cookies больше не нужны, удали файл из **Secret Files** и убери `COOKIES_FILE` в панели Render. Если файл когда-либо попал в GitHub или в доступный другим образ, заверши соответствующие сессии в настройках безопасности аккаунта: удаление файла не отзывает сессии.
 
-Fly.io держит один маленький сервер включённым постоянно и не усыпляет его. Нужна карта для верификации (в рамках бесплатного лимита списаний нет).
-
-1. Установи Fly CLI:
-   - Windows (PowerShell): `iwr https://fly.io/install.ps1 -useb | iex`
-   - macOS / Linux: `curl -L https://fly.io/install.sh | sh`
-
-2. Зарегистрируйся и войди:
-   ```
-   fly auth signup     # или fly auth login, если аккаунт уже есть
-   ```
-
-3. В папке с ботом создай приложение (файлы `Dockerfile` и `fly.toml` уже готовы):
-   ```
-   fly launch --no-deploy
-   ```
-   На вопросы отвечай: имя — любое свободное, регион — ближе к тебе (например `fra` — Франкфурт, `waw` — Варшава). Существующий `fly.toml` не перезаписывай.
-
-4. Задай токен бота как секрет (он не попадёт в код):
-   ```
-   fly secrets set BOT_TOKEN="сюда_токен"
-   ```
-
-5. Задеплой:
-   ```
-   fly deploy
-   ```
-
-Готово — бот работает круглосуточно. Логи смотри командой `fly logs`.
-
-### Если YouTube просит «подтвердить, что вы не робот»
-
-Это блокировка облачных IP. Обходится через cookies:
-
-1. В браузере, где ты залогинен в YouTube, установи расширение для экспорта cookies в формате Netscape (например «Get cookies.txt LOCALLY»).
-2. Экспортируй cookies для `youtube.com` в файл `cookies.txt` и положи его рядом с `bot.py`.
-3. В `fly.toml` раскомментируй строку `COOKIES_FILE = "/app/cookies.txt"`.
-4. Снова `fly deploy`.
-
-Для Instagram работает так же (экспортируй cookies с `instagram.com` в тот же файл — можно добавить оба сайта).
-
-Как альтернатива блокировкам — прокси: `fly secrets set PROXY="socks5://user:pass@host:port"`.
+[Документация Render: секретные файлы в Docker](https://render.com/docs/docker-secrets#accessing-secret-files-at-runtime)
 
 ## Ограничения
 
