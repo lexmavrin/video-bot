@@ -1,0 +1,6 @@
+# Разрешаем только файлы, необходимые для сборки.
+*
+!Dockerfile
+!requirements.txt
+!bot.py
+!runner.py
