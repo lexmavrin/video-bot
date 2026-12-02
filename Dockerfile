@@ -13,6 +13,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# Копируем только код; секреты доступны отдельно при запуске.
+COPY bot.py runner.py ./
 
 CMD ["python", "runner.py"]
